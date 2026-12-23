@@ -111,6 +111,11 @@ test.describe('inline overlay', () => {
     await expect(page.getByRole('button', { name: 'Edit body', exact: true })).toHaveCount(0)
     expect(editorScripts).toEqual([])
 
+    // The denial is cached only once the response is read. Reloading earlier aborts the probe, which
+    // is then retried and sent again after the reload.
+    await expect.poll(() => page.evaluate(() =>
+      sessionStorage.getItem('movp-overlay-negative-v1')
+    )).not.toBeNull()
     await page.reload()
     await page.keyboard.press('Tab')
     await page.waitForTimeout(100)
